@@ -11,8 +11,8 @@ app.use(express.json());
 
 app.get('/v1/models', (req, res) => {
   const allModels = [
-    ...opencodeConfig.models.map((m) => ({ id: `opencode/${m}`, object: 'model' })),
-    ...kiloConfig.models.map((m) => ({ id: `kilo/${m}`, object: 'model' })),
+    ...opencodeConfig.models.map(m => ({ id: `opencode/${m}`, object: 'model' })),
+    ...kiloConfig.models.map(m => ({ id: `kilo/${m}`, object: 'model' })),
     { id: 'openrouter/auto', object: 'model' },
     { id: 'nvidia/llama-3.1-70b', object: 'model' }
   ];
@@ -20,32 +20,32 @@ app.get('/v1/models', (req, res) => {
 });
 
 app.post('/v1/chat/completions', async (req, res) => {
-  const { model } = req.body;
+  const { model, messages } = req.body;
   let targetUrl = '';
-  const headers = { 'Content-Type': 'application/json' };
-  const body = { ...req.body };
+  let headers = { 'Content-Type': 'application/json' };
+  let body = { ...req.body };
 
-  if (model?.includes('openrouter')) {
+  if (model.includes('openrouter')) {
     targetUrl = 'https://openrouter.ai/api/v1/chat/completions';
-    headers.Authorization = `Bearer ${process.env.OPENROUTER_API_KEY || 'YOUR_OPENROUTER_KEY'}`;
+    headers['Authorization'] = `Bearer ${process.env.OPENROUTER_API_KEY || 'YOUR_OPENROUTER_KEY'}`;
     body.model = 'openrouter/auto';
-  } else if (model?.includes('nvidia')) {
+  } else if (model.includes('nvidia')) {
     targetUrl = 'https://integrate.api.nvidia.com/v1/chat/completions';
-    headers.Authorization = `Bearer ${process.env.NVIDIA_API_KEY || 'YOUR_NVIDIA_KEY'}`;
+    headers['Authorization'] = `Bearer ${process.env.NVIDIA_API_KEY || 'YOUR_NVIDIA_KEY'}`;
     body.model = 'meta/llama-3.1-70b-instruct';
-  } else if (model?.includes('kilo')) {
+  } else if (model.includes('kilo')) {
     targetUrl = 'https://api.kilo.ai/v1/chat/completions';
-    headers.Authorization = 'Bearer public';
+    headers['Authorization'] = `Bearer public`;
   } else {
     targetUrl = 'https://api.opencode.ai/v1/chat/completions';
-    headers.Authorization = 'Bearer public';
+    headers['Authorization'] = `Bearer public`;
     body.model = 'deepseek-v4.1-flash';
   }
 
   try {
     const response = await fetch(targetUrl, {
       method: 'POST',
-      headers,
+      headers: headers,
       body: JSON.stringify(body)
     });
 
@@ -61,7 +61,7 @@ app.post('/v1/chat/completions', async (req, res) => {
       res.end();
     } else {
       const data = await response.json();
-      res.status(response.status).json(data);
+      res.json(data);
     }
   } catch (error) {
     res.status(500).json({ error: error.message });
