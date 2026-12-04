@@ -6,6 +6,11 @@ import { pollinationsConfig } from './src/pollinations.js';
 import { llm7Config } from './src/llm7.js';
 import { keylessaiConfig } from './src/keylessai.js';
 import { zerogatewayConfig } from './src/zerogateway.js';
+import { ollamafreeConfig } from './src/ollamafree.js';
+import { llmfConfig } from './src/llmf.js';
+import { freellmConfig } from './src/freellm.js';
+import { g4fConfig } from './src/g4f.js';
+import { threewsConfig } from './src/threews.js';
 import { openrouterConfig } from './src/openrouter.js';
 import { nvidiaConfig } from './src/nvidia.js';
 
@@ -21,6 +26,11 @@ app.get('/v1/models', (req, res) => {
     ...llm7Config.models.map(m => ({ id: `llm7/${m}`, object: 'model' })),
     ...keylessaiConfig.models.map(m => ({ id: `keylessai/${m}`, object: 'model' })),
     ...zerogatewayConfig.models.map(m => ({ id: `zerogateway/${m}`, object: 'model' })),
+    ...ollamafreeConfig.models.map(m => ({ id: `ollamafree/${m}`, object: 'model' })),
+    ...llmfConfig.models.map(m => ({ id: `llmf/${m}`, object: 'model' })),
+    ...freellmConfig.models.map(m => ({ id: `freellm/${m}`, object: 'model' })),
+    ...g4fConfig.models.map(m => ({ id: `g4f/${m}`, object: 'model' })),
+    ...threewsConfig.models.map(m => ({ id: `threews/${m}`, object: 'model' })),
     { id: 'openrouter/auto', object: 'model' },
     { id: 'nvidia/llama-3.1-70b', object: 'model' }
   ];
@@ -55,6 +65,21 @@ app.post('/v1/chat/completions', async (req, res) => {
     headers['Authorization'] = `Bearer public`;
   } else if (model.includes('pollinations')) {
     targetUrl = 'https://text.pollinations.ai/openai';
+    headers['Authorization'] = `Bearer public`;
+  } else if (model.includes('ollamafree')) {
+    targetUrl = 'https://ollamafreeapi.vercel.app/api/v1/chat/completions';
+    headers['Authorization'] = `Bearer public`;
+  } else if (model.includes('llmf')) {
+    targetUrl = 'https://api.llmf.com/v1/chat/completions';
+    headers['Authorization'] = `Bearer public`;
+  } else if (model.includes('freellm')) {
+    targetUrl = 'https://api.freellm.com/v1/chat/completions';
+    headers['Authorization'] = `Bearer public`;
+  } else if (model.includes('g4f')) {
+    targetUrl = 'https://g4f.dev/v1/chat/completions';
+    headers['Authorization'] = `Bearer public`;
+  } else if (model.includes('threews')) {
+    targetUrl = 'https://api.three.ws/v1/chat/completions';
     headers['Authorization'] = `Bearer public`;
   } else {
     targetUrl = 'https://api.opencode.ai/v1/chat/completions';
