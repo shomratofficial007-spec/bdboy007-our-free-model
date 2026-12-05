@@ -1,1 +1,1 @@
-export const keylessaiConfig = { name: 'KeylessAI', models: ['gpt-4o', 'claude-3-5-sonnet'] };
+export const keylessaiConfig = { name: 'KeylessAI', models: ['claude-3-5-sonnet'] };
